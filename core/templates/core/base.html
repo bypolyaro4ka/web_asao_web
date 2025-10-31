@@ -1,0 +1,308 @@
+{% load static %}
+
+<!doctype html>
+<html lang="ru" class="h-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ title }}</title>
+
+    <link href="{% static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    <link href="{% static 'bootstrap/icons/bootstrap-icons.css' %}" rel="stylesheet">
+    <link href="{% static 'css/style.css' %}" rel="stylesheet">
+</head>
+<body>
+<div id="content" class="d-flex flex-column min-vh-100">
+
+    <header class="border-bottom sticky-top bg-body-tertiary">
+        <nav class="navbar navbar-expand-md navbar-light bg-body-tertiary navbar-fixed-height">
+            <div class="container d-flex align-items-center flex-nowrap header-navbar-container">
+                <a href="{% url 'index' %}"
+                   class="d-flex align-items-center text-decoration-none brand-link flex-shrink-0">
+                    <img src="{% static 'img/logo.png' %}" alt="ИНФОДЕВ Логотип" height="30" class="me-2">
+                </a>
+                <div class="flex-grow-1 d-none d-md-flex justify-content-center header-desktop-nav">
+                    {% include 'core/header_nav_links.html' with link_class='btn btn-primary d-inline-flex align-items-center justify-content-center header-nav-link' %}
+                </div>
+                <div class="d-flex align-items-center flex-shrink-0 header-controls">
+                    <button type="button"
+                            class="btn btn-primary header-menu-toggle d-md-none"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#headerNavigation"
+                            aria-controls="headerNavigation"
+                            aria-expanded="false"
+                            aria-label="Открыть меню"
+                            style="color: #0285cd">
+                        <i class="bi bi-menu-button-wide btn-icon-lg"></i>
+                    </button>
+                    <div class="d-flex align-items-center gap-3 header-actions">
+                        {% if user.is_authenticated %}
+                            <form method="post" action="{% url 'logout' %}" class="m-0 d-inline">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="btn btn-cancel d-inline-flex align-items-center gap-2"
+                                        style="color: #ED1C24">
+                                    <i class="bi bi-box-arrow-right btn-icon-lg"></i>
+                                </button>
+                            </form>
+                        {% else %}
+                            <button type="button"
+                                    class="btn btn-primary d-inline-flex align-items-center gap-2"
+                                    style="color: #0285cd"
+                                    data-bs-toggle="modal" data-bs-target="#authModal" data-auth-mode="register">
+                                <i class="bi bi-person-plus btn-icon-lg"></i>
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="collapse header-mobile-menu" id="headerNavigation">
+                <div class="container py-3">
+                    <div class="d-flex flex-column gap-2">
+                        {% include 'core/header_nav_links.html' with link_class='btn btn-primary w-100 d-inline-flex align-items-center justify-content-center header-nav-link' %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    {% if messages %}
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var authMessages = [
+                    {% for message in messages %}
+                        {
+                            text: '{{ message|escapejs }}',
+                            tags: '{{ message.tags }}'
+                        }{% if not forloop.last %},{% endif %}
+                    {% endfor %}
+                ];
+                var authModalElement = document.getElementById('authModal');
+                var forcedAuthTarget = null;
+                var authErrors = {register: [], login: []};
+
+                authMessages.forEach(function (message) {
+                    var tags = typeof message.tags === 'string' ? message.tags.split(/\s+/) : [];
+                    var isAuthModalMessage = tags.indexOf('auth-modal') !== -1;
+
+                    if (isAuthModalMessage) {
+                        var target = tags.indexOf('auth-login') !== -1 ? 'login' : 'register';
+                        authErrors[target].push(message.text);
+                        if (!forcedAuthTarget) {
+                            forcedAuthTarget = target;
+                        }
+                    } else {
+                        showNotification(message.text);
+                    }
+                });
+
+                if (authModalElement) {
+                    Object.keys(authErrors).forEach(function (target) {
+                        var errorBox = authModalElement.querySelector('[data-auth-error-box="' + target + '"]');
+                        if (!errorBox) {
+                            return;
+                        }
+                        if (authErrors[target].length) {
+                            errorBox.innerHTML = authErrors[target]
+                                .map(function (text) {
+                                    return '<div>' + text + '</div>';
+                                })
+                                .join('');
+                            errorBox.classList.remove('d-none');
+                            authModalElement.setAttribute('data-has-auth-errors', 'true');
+                        } else {
+                            errorBox.innerHTML = '';
+                            errorBox.classList.add('d-none');
+                        }
+                    });
+                }
+
+                if (forcedAuthTarget && authModalElement) {
+                    authModalElement.setAttribute('data-force-auth-target', forcedAuthTarget);
+                    var modalInstance = bootstrap.Modal.getOrCreateInstance(authModalElement);
+                    modalInstance.show();
+                }
+            });
+        </script>
+    {% endif %}
+
+    {% block main %} {% endblock %}
+
+    <footer class="border-top mt-auto">
+        <nav class="navbar navbar-expand-md navbar-light bg-body-tertiary navbar-fixed-height">
+            <div class="container d-flex justify-content-center">
+                <ul class="nav">
+                    <li class="nav-item"><a href="https://jira.infodev.ru/" class="nav-link px-2 text-muted">Jira</a>
+                    </li>
+                    <li class="nav-item"><a href="https://infodev.ru/" class="nav-link px-2 text-muted">Инфодев</a></li>
+                    <li class="nav-item"><a href="https://spmi.ru/" class="nav-link px-2 text-muted">СПб Горный</a></li>
+                    <li class="nav-item"><a href="https://chatgpt.com/" class="nav-link px-2 text-muted">OPEN AI</a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </footer>
+
+</div>
+
+<div class="modal fade" id="imageModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-fullscreen">
+        <div class="modal-content bg-dark modal-dark">
+            <div class="modal-body d-flex justify-content-center align-items-center p-0">
+                <img src="" id="modalImage" class="img-fluid" alt="Чек">
+            </div>
+            <button type="button" class="modal-close" data-bs-dismiss="modal" aria-label="Закрыть">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    </div>
+</div>
+{% if not user.is_authenticated %}
+    <div class="modal fade" id="authModal" tabindex="-1" aria-hidden="true" data-blur-background="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content app-modal rounded-4 shadow">
+                <div class="modal-header flex-column align-items-stretch p-5 pb-4 border-bottom-0 position-relative">
+                    <div class="auth-modal-tabs" role="group" aria-label="Выбор действия">
+                        <button type="button" class="btn btn-primary" style="color: #000000" data-auth-tab="register">
+                            Регистрация
+                        </button>
+                        <button type="button" class="btn btn-primary" style="color: #000000" data-auth-tab="login">
+                            Авторизация
+                        </button>
+                    </div>
+                    <button type="button" class="modal-close" data-bs-dismiss="modal" aria-label="Закрыть">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <div class="modal-body p-5 pt-0">
+                    <form method="post" action="{% url 'register' %}" class="auth-form" data-auth-form="register"
+                          novalidate>
+                        {% csrf_token %}
+                        <div class="alert alert-danger d-none mb-3" role="alert" data-auth-error-box="register"></div>
+                        <div class="input-group mb-2">
+                            <span class="input-group-text">
+                                <i class="bi bi-person icon-20 text-brand"></i>
+                            </span>
+                            <input type="text" name="first_name" class="form-control" placeholder="Имя" required
+                                   autocomplete="given-name">
+                        </div>
+                        <div class="input-group mb-2">
+                            <span class="input-group-text">
+                                <i class="bi bi-people icon-20 text-brand"></i>
+                            </span>
+                            <input type="text" name="last_name" class="form-control" placeholder="Фамилия" required
+                                   autocomplete="family-name">
+                        </div>
+                        <div class="input-group mb-2">
+                            <span class="input-group-text">
+                                <i class="bi bi-envelope icon-20 text-brand"></i>
+                            </span>
+                            <input type="email" name="email" class="form-control" placeholder="Корпоративная почта"
+                                   required
+                                   autocomplete="email">
+                        </div>
+                        <div class="input-group mb-3">
+                            <span class="input-group-text">
+                                <i class="bi bi-lock icon-20 text-brand"></i>
+                            </span>
+                            <input type="password" name="password" class="form-control" placeholder="Пароль" required
+                                   autocomplete="new-password">
+                        </div>
+                        <div class="auth-modal-actions mt-4">
+                            <button type="submit" class="btn btn-primary auth-modal-submit" style="color: #000000">
+                                Зарегистрироваться
+                            </button>
+                            <p class="text-center small mt-3 mb-0">
+                                Уже зарегистрированы?
+                                <a href="#" class="auth-switch text-decoration-none" style="color: #0285cd"
+                                   data-auth-target="login">Авторизация</a>
+                            </p>
+                        </div>
+                    </form>
+                    <form method="post" action="{% url 'login' %}" class="auth-form d-none" data-auth-form="login"
+                          novalidate>
+                        {% csrf_token %}
+                        <div class="alert alert-danger d-none mb-3" role="alert" data-auth-error-box="login"></div>
+                        <div class="input-group mb-2">
+                            <span class="input-group-text">
+                                <i class="bi bi-envelope icon-20 text-brand"></i>
+                            </span>
+                            <input type="email" name="email" class="form-control" placeholder="Корпоративная почта"
+                                   required
+                                   autocomplete="email">
+                        </div>
+                        <div class="input-group mb-3">
+                            <span class="input-group-text">
+                                <i class="bi bi-lock icon-20 text-brand"></i>
+                            </span>
+                            <input type="password" name="password" class="form-control" placeholder="Пароль" required
+                                   autocomplete="current-password">
+                        </div>
+                        <div class="auth-modal-actions mt-4">
+                            <button type="submit" class="btn btn-primary auth-modal-submit" style="color: #000000">
+                                Войти
+                            </button>
+                            <p class="text-center small mt-3 mb-0">
+                                Нет аккаунта?
+                                <a href="#" class="auth-switch text-decoration-none" style="color: #0285cd"
+                                   data-auth-target="register">Регистрация</a>
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endif %}
+<script src="{% static 'bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/notifications.js' %}"></script>
+<script src="{% static 'js/header-menu.js' %}"></script>
+<script src="{% static 'js/auth-modal.js' %}"></script>
+<script src="{% static 'js/modal-blur.js' %}"></script>
+{% block modal %}
+    <div class="modal fade" id="reportGuideModal" tabindex="-1" aria-labelledby="reportGuideModalLabel"
+         aria-hidden="true" data-blur-background="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content app-modal rounded-4 shadow">
+                <div class="modal-header position-relative">
+                    <div>
+                        <h1 class="fw-bold mb-2 fs-2" id="reportGuideModalLabel">Как сформировать авансовый отчёт</h1>
+                        <p class="text-muted mb-0">Следуйте пошаговой инструкции, чтобы подготовить документ без ошибок.</p>
+                    </div>
+                    <button type="button" class="modal-close" data-bs-dismiss="modal" aria-label="Закрыть">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="list-group">
+                        <div class="list-group-item py-3">
+                            <h2 class="fs-6 mb-1">Авторизуйтесь в системе</h2>
+                            <p class="mb-0">Нажмите кнопку «Регистрация» или «Авторизация» в правом верхнем углу и войдите с корпоративной почтой. После входа убедитесь, что ваши контактные данные заполнены корректно.</p>
+                        </div>
+                        <div class="list-group-item py-3">
+                            <h2 class="fs-6 mb-1">Перейдите в личный кабинет</h2>
+                            <p class="mb-0">Откройте раздел «Личный кабинет» — он доступен из верхнего меню. На главной странице кабинета находятся ваши активные задачи.</p>
+                        </div>
+                        <div class="list-group-item py-3">
+                            <h2 class="fs-6 mb-1">Выберите задачу для отчёта</h2>
+                            <p class="mb-0">Найдите задачу, по которой необходимо отчитаться, и откройте её.</p>
+                        </div>
+                        <div class="list-group-item py-3">
+                            <h2 class="fs-6 mb-1">Загрузите подтверждающие документы</h2>
+                            <p class="mb-0">Используйте кнопки загрузки, чтобы прикрепить чеки, счета и другие подтверждения расходов.</p>
+                        </div>
+                        <div class="list-group-item py-3">
+                            <h2 class="fs-6 mb-1">Проверьте данные и сформируйте отчёт</h2>
+                            <p class="mb-0">Убедитесь, что сумма чеков совпадает с документами, и нажмите «Сформировать авансовый отчёт». Система подготовит документ и отправит его на согласование.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer pt-0">
+                    <p class="text-muted small mb-0">При необходимости вы всегда можете вернуться к задаче, чтобы отредактировать данные или добавить новые документы.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+</body>
+</html>

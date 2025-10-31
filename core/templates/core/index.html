@@ -1,0 +1,51 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block main %}
+    <main class="flex-grow-1 py-5">
+        <div class="container">
+            <div class="text-center main-block mx-auto shadow-sm">
+                <img src="{% static 'img/logo.png' %}" alt="ИНФОДЕВ Логотип" height="70">
+
+                <h1 class="display-5 fw-bold text-body-emphasis mt-5 mb-5">Добро пожаловать в АСАО</h1>
+                <div class="col-lg-10 mx-auto">
+                    <p class="lead mb-5">Автоматизированная система авансовых отчетов позволяет формировать авансовые
+                        отчёты,
+                        хранить чеки и документы, контролировать расходы и ускоряет процесс согласования.</p>
+                    <div class="row row-cols-1 row-cols-lg-3 g-4 mt-5 text-start">
+                        <div class="col">
+                            <div class="h-100 p-4 border rounded-4 bg-white shadow-sm">
+                                <div class="mb-3 text-primary fs-3">
+                                    <i class="bi bi-check2-circle" style="color:#0285cd"></i>
+                                </div>
+                                <h2 class="h5 fw-semibold mb-3">Все задачи в одном месте</h2>
+                                <p class="mb-0 text-muted">Все поручения и отчёты доступны в одном окне. Никаких лишних
+                                    переходов — только актуальные действия.</p>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="h-100 p-4 border rounded-4 bg-white shadow-sm">
+                                <div class="mb-3 text-primary fs-3">
+                                    <i class="bi bi-folder-check" style="color:#0285cd"></i>
+                                </div>
+                                <h2 class="h5 fw-semibold mb-3">Сохранность чеков</h2>
+                                <p class="mb-0 text-muted">Загруженные чеки сразу сохраняются в приложении, что исключает потери чеков</p>
+                            </div>
+                        </div>
+                        <div class="col">
+                            <div class="h-100 p-4 border rounded-4 bg-white shadow-sm">
+                                <div class="mb-3 text-primary fs-3">
+                                    <i class="bi bi-lightning-charge" style="color:#0285cd"></i>
+                                </div>
+                                <h2 class="h5 fw-semibold mb-3">Автоматическая проверка</h2>
+                                <p class="mb-0 text-muted">Суммы из отчетов и чеки автоматически проверяются, а отчёт формируется в пару кликов.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+{% endblock %}
+
+

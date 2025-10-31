@@ -1,0 +1,103 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block main %}
+    <main class="flex-grow-1 py-5">
+        <div class="container">
+            <div class="text-center main-block mx-auto shadow-sm">
+                <img src="{% static 'img/logo.png' %}" alt="ИНФОДЕВ Логотип" height="70">
+
+                <h1 class="display-5 fw-bold text-body-emphasis mt-5 mb-5">Личный кабинет</h1>
+
+                {% if jira_avatar %}
+                    <img src="{{ jira_avatar }}" alt="Фото пользователя" class="rounded-circle mb-4" height="100">
+                {% endif %}
+
+                <div class="input-group flex-nowrap mb-2">
+                <span class="input-group-text" id="FirstNameInput">
+                    <i class="bi bi-person icon-20 text-brand"></i>
+                </span>
+                    <input type="text" class="form-control bg-light" placeholder="Имя" aria-label="Имя пользователя"
+                           aria-describedby="FirstNameInput" disabled readonly value="{{ user.first_name }}">
+                </div>
+
+                <div class="input-group flex-nowrap mb-2">
+                <span class="input-group-text" id="LastNameInput">
+                    <i class="bi bi-people icon-20 text-brand"></i>
+                </span>
+                    <input type="text" class="form-control bg-light" placeholder="Фамилия"
+                           aria-label="Фамилия пользователя" aria-describedby="LastNameInput" disabled readonly
+                           value="{{ user.last_name }}">
+                </div>
+
+                <div class="input-group flex-nowrap mb-2">
+                <span class="input-group-text" id="EmailNameInput">
+                    <i class="bi bi-envelope icon-20 text-brand"></i>
+                </span>
+                    <input type="text" class="form-control bg-light" placeholder="Корпоративная почта"
+                           aria-label="Почта пользователя" aria-describedby="EmailNameInput" disabled readonly
+                           value="{{ user.email }}">
+                </div>
+
+                <div class="input-group flex-nowrap">
+                <span class="input-group-text" id="CurrentDateInput">
+                    <i class="bi bi-calendar-event icon-20 text-brand"></i>
+                </span>
+                    <input type="text" class="form-control bg-light" placeholder="Текущая дата"
+                           aria-label="Текущая дата" aria-describedby="CurrentDateInput" disabled readonly
+                           value="{% now "d.m.Y" %}">
+                </div>
+            </div>
+        </div>
+
+
+        <div class="container mt-4">
+            <div class="tasks-block shadow-sm mx-auto" id="tasks">
+                <h5 class="fw-semibold mb-3 text-center">Задачи</h5>
+                <div class="list-group">
+                    {% for issue in jira_issues %}
+                        {% if issue.status == 'Заблокировано' %}
+                            <div class="list-group-item d-flex gap-3 py-3 align-items-center disabled mb-2"
+                                 style="background-color: #F8F9FA;">
+                                <i class="bi bi-bookmarks flex-shrink-0 icon-32 text-brand"></i>
+                                <div class="d-flex gap-2 w-100 justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-0">{{ issue.key }}: {{ issue.summary }}</h6>
+                                        <p class="mb-0 opacity-75">Статус: {{ issue.status }}</p>
+                                        {% if issue.end_date %}
+                                            <p class="mb-0 opacity-75{% if issue.is_overdue %} text-decoration-line-through{% endif %}">
+                                                Дедлайн: {{ issue.end_date|date:"d.m.Y" }}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                    <i class="bi bi-dot icon-48" style="color: {{ issue.status_color }};"></i>
+                                </div>
+                            </div>
+                        {% else %}
+                            <a href="{% url 'jira_issue_report' issue.key %}"
+                               class="list-group-item list-group-item-action d-flex gap-3 py-3 align-items-center mb-2"
+                               aria-current="true">
+                                <i class="bi bi-bookmarks flex-shrink-0 icon-32 text-brand"></i>
+                                <div class="d-flex gap-2 w-100 justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-0">{{ issue.key }}: {{ issue.summary }}</h6>
+                                        <p class="mb-0 opacity-75">Статус: {{ issue.status }}</p>
+                                        {% if issue.end_date %}
+                                            <p class="mb-0 opacity-75{% if issue.is_overdue %} text-decoration-line-through{% endif %}">
+                                                Дедлайн: {{ issue.end_date|date:"d.m.Y" }}
+                                            </p>
+                                        {% endif %}
+                                    </div>
+                                    <i class="bi bi-dot icon-48" style="color: {{ issue.status_color }};"></i>
+                                </div>
+                            </a>
+                        {% endif %}
+                    {% empty %}
+                        <p class="text-center mb-0">Нет задач</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+    </main>
+{% endblock %}
